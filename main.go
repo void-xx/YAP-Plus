@@ -161,8 +161,9 @@ func input() {
 }
 
 func update(delta float32) {
-	players[0].Update(delta)
-	players[1].Update(delta)
+	for i := range players {
+		players[i].Update(delta)
+	}
 	ball.Update(delta)
 
 	// update scores
