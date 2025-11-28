@@ -7,9 +7,10 @@ import (
 )
 
 // DONE: Reset the game when one of the player reach 10 scores
+// TODO: Create Scene Manager
+// TODO: Separate Paddle & Ball with their respective method into different file (OOP Like)
 // TODO: Accelerate ball when colliding with paddle
 // TODO: Calculate ball's trajectory
-// TODO: Separate Paddle & Ball with their respective method into different file (OOP Like)
 // TODO: Normalize ball velocity
 
 type movementState int
@@ -62,7 +63,8 @@ var (
 		Position: rl.Vector2{X: float32(screenWidth) / 2, Y: float32(screenHeight) / 2},
 	}
 
-	scores = [2]uint8{0, 0}
+	scores   = [2]uint8{0, 0}
+	isPaused = false
 )
 
 func (self Paddle) Draw(color rl.Color) {
@@ -134,7 +136,7 @@ func main() {
 }
 
 func setup() {
-	rl.InitWindow(screenWidth, screenHeight, "Hello World")
+	rl.InitWindow(screenWidth, screenHeight, "Pong+")
 	rl.SetTargetFPS(60)
 }
 
@@ -158,22 +160,29 @@ func input() {
 	} else {
 		players[1].State = IDLE
 	}
+
+	if isPaused && rl.IsKeyPressed(rl.KeyEnter) {
+		isPaused = false
+		gameReset()
+	}
 }
 
 func update(delta float32) {
-	for i := range players {
-		players[i].Update(delta)
+	if !isPaused {
+		for i := range players {
+			players[i].Update(delta)
+		}
+		ball.Update(delta)
 	}
-	ball.Update(delta)
 
 	// update scores
 	if ball.Position.X-ball.Radius <= 0 {
-		scores[0] += 1
+		scores[1] += 1
 		ball.Reset()
 	}
 
 	if ball.Position.X+ball.Radius >= float32(screenWidth) {
-		scores[1] += 1
+		scores[0] += 1
 		ball.Reset()
 	}
 
@@ -192,24 +201,43 @@ func update(delta float32) {
 	}
 
 	if scores[0] == 10 || scores[1] == 10 {
-		gameReset()
+		isPaused = true
 	}
 }
 
 func render() {
 	rl.BeginDrawing()
-	rl.ClearBackground(rl.Black)
+	if !isPaused {
+		rl.ClearBackground(rl.Black)
+		for _, player := range players {
+			rl.DrawRectangleV(player.Position, player.Dimension, rl.White)
+		}
 
-	for _, player := range players {
-		rl.DrawRectangleV(player.Position, player.Dimension, rl.White)
+		rl.DrawCircleV(ball.Position, ball.Radius, rl.White)
+
+		rl.DrawLine(screenWidth/2, 0, screenWidth/2, screenHeight, rl.White)
+
+		rl.DrawText(fmt.Sprint(scores[0]), screenWidth/4, 20, 48, rl.White)
+		rl.DrawText(fmt.Sprint(scores[1]), screenWidth/4*3-rl.MeasureText(fmt.Sprint(scores[1]), 48), 20, 48, rl.White)
+	} else {
+		mainText := ""
+		for i := range scores {
+			if scores[i] == 10 {
+				mainText = fmt.Sprintf("Player %d Wins", i+1)
+			}
+		}
+		mainFontSize := 48
+		mainTextLength := rl.MeasureText(mainText, int32(mainFontSize))
+
+		subText := "Press enter to start over again"
+		subFontSize := 24
+		subTextLength := rl.MeasureText(subText, int32(subFontSize))
+
+		subMarginTop := float32(mainFontSize) * 1.025
+
+		rl.DrawText(mainText, screenWidth/2-mainTextLength/2, screenHeight/2-int32(mainFontSize)/2, int32(mainFontSize), rl.White)
+		rl.DrawText(subText, screenWidth/2-subTextLength/2, screenHeight/2+int32(subMarginTop), int32(subFontSize), rl.White)
 	}
-
-	rl.DrawCircleV(ball.Position, ball.Radius, rl.White)
-
-	rl.DrawLine(screenWidth/2, 0, screenWidth/2, screenHeight, rl.White)
-
-	rl.DrawText(fmt.Sprint(scores[0]), screenWidth/4, 20, 48, rl.White)
-	rl.DrawText(fmt.Sprint(scores[1]), screenWidth/4*3-rl.MeasureText(fmt.Sprint(scores[1]), 48), 20, 48, rl.White)
 
 	rl.EndDrawing()
 }
