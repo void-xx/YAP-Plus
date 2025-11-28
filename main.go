@@ -115,7 +115,7 @@ func (self *Paddle) Reset() {
 
 func gameReset() {
 	ball.Reset()
-	for i := 0; i < len(players); i++ {
+	for i := range players {
 		players[i].Reset()
 		scores[i] = 0
 	}
