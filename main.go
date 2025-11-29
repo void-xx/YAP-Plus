@@ -136,7 +136,7 @@ func main() {
 }
 
 func setup() {
-	rl.InitWindow(screenWidth, screenHeight, "Pong+")
+	rl.InitWindow(screenWidth, screenHeight, "Yet Another Pong+")
 	rl.SetTargetFPS(60)
 }
 
