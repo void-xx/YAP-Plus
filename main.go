@@ -41,17 +41,19 @@ const (
 	paddleWidth  float32 = 24
 	paddleHeight float32 = 128
 	paddleSpeed  float32 = 400
+
+	paddleMargin float32 = 8
 )
 
 var (
 	players = [2]Paddle{
 		{
-			Position:  rl.Vector2{X: 0, Y: float32(screenHeight)/2 - paddleHeight/2},
+			Position:  rl.Vector2{X: 0 + paddleMargin, Y: float32(screenHeight)/2 - paddleHeight/2},
 			Dimension: rl.Vector2{X: paddleWidth, Y: paddleHeight},
 			Speed:     paddleSpeed,
 		},
 		{
-			Position:  rl.Vector2{X: float32(screenWidth) - paddleWidth, Y: float32(screenHeight)/2 - paddleHeight/2},
+			Position:  rl.Vector2{X: float32(screenWidth) - paddleWidth - paddleMargin, Y: float32(screenHeight)/2 - paddleHeight/2},
 			Dimension: rl.Vector2{X: paddleWidth, Y: paddleHeight},
 			Speed:     paddleSpeed,
 		},
