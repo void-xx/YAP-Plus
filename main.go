@@ -1,14 +1,12 @@
 package main
 
 import (
-	"fmt"
-
 	"codeberg.org/yap+/src/class"
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 // DONE: Reset the game when one of the player reach 10 scores
-// TODO: Create Scene Manager
+// DONE: Create Scene Manager
 // DONE: Separate Paddle & Ball with their respective method into different file (OOP Like)
 // TODO: Accelerate ball when colliding with paddle
 // TODO: Calculate ball's trajectory
@@ -25,12 +23,21 @@ const (
 	paddleMargin float32 = 8
 )
 
+type Scene int
+
+const (
+	gameplay Scene = iota
+	gameover
+)
+
 var (
 	players [2]class.Paddle
 	ball    class.Ball
 
 	scores   = [2]uint8{0, 0}
 	isPaused = false
+
+	currentScene Scene = gameplay
 )
 
 func resetGame() {
@@ -96,6 +103,7 @@ func input() {
 	}
 
 	if isPaused && rl.IsKeyPressed(rl.KeyEnter) {
+		currentScene = gameplay
 		isPaused = false
 		resetGame()
 	}
@@ -103,10 +111,10 @@ func input() {
 
 func update(delta float32) {
 	if !isPaused {
+		ball.Update(delta)
 		for i := range players {
 			players[i].Update(delta)
 		}
-		ball.Update(delta)
 	}
 
 	// update scores
@@ -135,42 +143,21 @@ func update(delta float32) {
 	}
 
 	if scores[0] == 10 || scores[1] == 10 {
+		currentScene = gameover
 		isPaused = true
 	}
 }
 
 func render() {
 	rl.BeginDrawing()
-	if !isPaused {
-		rl.ClearBackground(rl.Black)
-		for _, player := range players {
-			rl.DrawRectangleV(player.Position, player.Dimension, rl.White)
-		}
+	rl.ClearBackground(rl.Black)
 
-		rl.DrawCircleV(ball.Position, ball.Radius, rl.White)
-
-		rl.DrawLine(screenWidth/2, 0, screenWidth/2, screenHeight, rl.White)
-
-		rl.DrawText(fmt.Sprint(scores[0]), screenWidth/4, 20, 48, rl.White)
-		rl.DrawText(fmt.Sprint(scores[1]), screenWidth/4*3-rl.MeasureText(fmt.Sprint(scores[1]), 48), 20, 48, rl.White)
-	} else {
-		mainText := ""
-		for i := range scores {
-			if scores[i] == 10 {
-				mainText = fmt.Sprintf("Player %d Wins", i+1)
-			}
-		}
-		mainFontSize := 48
-		mainTextLength := rl.MeasureText(mainText, int32(mainFontSize))
-
-		subText := "Press enter to start over again"
-		subFontSize := 24
-		subTextLength := rl.MeasureText(subText, int32(subFontSize))
-
-		subMarginTop := float32(mainFontSize) * (1.618 / 2)
-
-		rl.DrawText(mainText, screenWidth/2-mainTextLength/2, screenHeight/2-int32(mainFontSize)/2, int32(mainFontSize), rl.White)
-		rl.DrawText(subText, screenWidth/2-subTextLength/2, screenHeight/2+int32(subMarginTop), int32(subFontSize), rl.White)
+	switch currentScene {
+	case gameover:
+		showGameover()
+		fallthrough
+	case gameplay:
+		showGameplay()
 	}
 
 	rl.EndDrawing()
