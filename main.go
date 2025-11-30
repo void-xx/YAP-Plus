@@ -98,20 +98,17 @@ func clean() {
 }
 
 func input() {
-	if rl.IsKeyDown(rl.KeyW) {
-		players[0].State = class.PaddleUp
-	} else if rl.IsKeyDown(rl.KeyS) {
-		players[0].State = class.PaddleDown
-	} else {
-		players[0].State = class.PaddleIdle
-	}
+	keys := [2][2]int32{{rl.KeyW, rl.KeyS}, {rl.KeyUp, rl.KeyDown}}
 
-	if rl.IsKeyDown(rl.KeyUp) {
-		players[1].State = class.PaddleUp
-	} else if rl.IsKeyDown(rl.KeyDown) {
-		players[1].State = class.PaddleDown
-	} else {
-		players[1].State = class.PaddleIdle
+	for i := range players {
+		switch {
+		case rl.IsKeyDown(keys[i][0]):
+			players[i].State = class.PaddleUp
+		case rl.IsKeyDown(keys[i][1]):
+			players[i].State = class.PaddleDown
+		default:
+			players[i].State = class.PaddleIdle
+		}
 	}
 
 	if isPaused && rl.IsKeyPressed(rl.KeyEnter) {
