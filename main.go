@@ -3,36 +3,16 @@ package main
 import (
 	"fmt"
 
+	"codeberg.org/yap+/src/class"
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 // DONE: Reset the game when one of the player reach 10 scores
 // TODO: Create Scene Manager
-// TODO: Separate Paddle & Ball with their respective method into different file (OOP Like)
+// DONE: Separate Paddle & Ball with their respective method into different file (OOP Like)
 // TODO: Accelerate ball when colliding with paddle
 // TODO: Calculate ball's trajectory
 // TODO: Normalize ball velocity
-
-type movementState int
-
-const (
-	IDLE movementState = iota
-	UP
-	DOWN
-)
-
-type Paddle struct {
-	Position  rl.Vector2
-	Dimension rl.Vector2
-	Speed     float32
-	State     movementState
-}
-
-type Ball struct {
-	Position rl.Vector2
-	Velocity rl.Vector2
-	Radius   float32
-}
 
 const (
 	screenWidth  int32 = 800
@@ -46,81 +26,52 @@ const (
 )
 
 var (
-	players = [2]Paddle{
+	players = [2]class.Paddle{
 		{
-			Position:  rl.Vector2{X: 0 + paddleMargin, Y: float32(screenHeight)/2 - paddleHeight/2},
-			Dimension: rl.Vector2{X: paddleWidth, Y: paddleHeight},
-			Speed:     paddleSpeed,
+			Position: rl.Vector2{
+				X: 0 + paddleMargin,
+				Y: float32(screenHeight)/2 - paddleHeight/2,
+			},
+			Dimension: rl.Vector2{
+				X: paddleWidth,
+				Y: paddleHeight,
+			},
+			Speed: paddleSpeed,
 		},
 		{
-			Position:  rl.Vector2{X: float32(screenWidth) - paddleWidth - paddleMargin, Y: float32(screenHeight)/2 - paddleHeight/2},
-			Dimension: rl.Vector2{X: paddleWidth, Y: paddleHeight},
-			Speed:     paddleSpeed,
+			Position: rl.Vector2{
+				X: float32(screenWidth) - paddleWidth - paddleMargin,
+				Y: float32(screenHeight)/2 - paddleHeight/2,
+			},
+			Dimension: rl.Vector2{
+				X: paddleWidth,
+				Y: paddleHeight,
+			},
+			Speed: paddleSpeed,
 		},
 	}
 
-	ball = Ball{
+	ball = class.Ball{
 		Radius:   12,
 		Velocity: rl.Vector2{X: 200, Y: 200},
-		Position: rl.Vector2{X: float32(screenWidth) / 2, Y: float32(screenHeight) / 2},
+		Position: rl.Vector2{
+			X: float32(screenWidth) / 2,
+			Y: float32(screenHeight) / 2,
+		},
 	}
 
 	scores   = [2]uint8{0, 0}
 	isPaused = false
 )
 
-func (self Paddle) Draw(color rl.Color) {
-	rl.DrawRectangleV(self.Position, self.Dimension, color)
-}
+func resetGame() {
+	// Reset Ball
+	ball.Position.X = float32(screenWidth) / 2
+	ball.Position.Y = float32(screenHeight) / 2
 
-func (self Ball) Draw(color rl.Color) {
-	rl.DrawCircleV(self.Position, self.Radius, color)
-}
-
-func (self *Ball) Update(delta float32) {
-	actualSpeed := rl.Vector2Scale(self.Velocity, delta)
-	screenHeight := rl.GetScreenHeight()
-
-	self.Position = rl.Vector2Add(self.Position, actualSpeed)
-
-	if self.Position.Y-self.Radius <= 0 ||
-		self.Position.Y+self.Radius >= float32(screenHeight) {
-		self.Velocity.Y *= -1
-	}
-}
-
-func (self *Paddle) Update(delta float32) {
-	State := self.State
-
-	switch State {
-	case UP:
-		self.Position.Y -= self.Speed * delta
-	case DOWN:
-		self.Position.Y += self.Speed * delta
-	}
-
-	if self.Position.Y <= 0 {
-		self.Position.Y = 0
-	}
-
-	if self.Position.Y+self.Dimension.Y >= float32(rl.GetScreenHeight()) {
-		self.Position.Y = float32(rl.GetScreenHeight()) - self.Dimension.Y
-	}
-}
-
-func (self *Ball) Reset() {
-	self.Position.X = float32(screenWidth) / 2
-	self.Position.Y = float32(screenHeight) / 2
-}
-
-func (self *Paddle) Reset() {
-	self.Position.Y = float32(screenHeight/2) - self.Dimension.Y/2
-}
-
-func gameReset() {
-	ball.Reset()
+	// Reset Players' position and scores
 	for i := range players {
-		players[i].Reset()
+		players[i].Position.Y = float32(screenHeight/2) - players[i].Dimension.Y/2
 		scores[i] = 0
 	}
 }
@@ -148,24 +99,24 @@ func clean() {
 
 func input() {
 	if rl.IsKeyDown(rl.KeyW) {
-		players[0].State = UP
+		players[0].State = class.PaddleUp
 	} else if rl.IsKeyDown(rl.KeyS) {
-		players[0].State = DOWN
+		players[0].State = class.PaddleDown
 	} else {
-		players[0].State = IDLE
+		players[0].State = class.PaddleIdle
 	}
 
 	if rl.IsKeyDown(rl.KeyUp) {
-		players[1].State = UP
+		players[1].State = class.PaddleUp
 	} else if rl.IsKeyDown(rl.KeyDown) {
-		players[1].State = DOWN
+		players[1].State = class.PaddleDown
 	} else {
-		players[1].State = IDLE
+		players[1].State = class.PaddleIdle
 	}
 
 	if isPaused && rl.IsKeyPressed(rl.KeyEnter) {
 		isPaused = false
-		gameReset()
+		resetGame()
 	}
 }
 
@@ -180,12 +131,18 @@ func update(delta float32) {
 	// update scores
 	if ball.Position.X-ball.Radius <= 0 {
 		scores[1] += 1
-		ball.Reset()
+
+		// reset ball position
+		ball.Position.X = float32(screenWidth) / 2
+		ball.Position.Y = float32(screenHeight) / 2
 	}
 
 	if ball.Position.X+ball.Radius >= float32(screenWidth) {
 		scores[0] += 1
-		ball.Reset()
+
+		// reset ball position
+		ball.Position.X = float32(screenWidth) / 2
+		ball.Position.Y = float32(screenHeight) / 2
 	}
 
 	// check collision between ball and players' paddle

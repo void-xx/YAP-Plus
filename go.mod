@@ -1,4 +1,4 @@
-module codeberg.org/whack-the-cogil
+module codeberg.org/yap+
 
 go 1.25.4
 
