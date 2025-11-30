@@ -26,54 +26,47 @@ const (
 )
 
 var (
-	players = [2]class.Paddle{
-		{
-			Position: rl.Vector2{
-				X: 0 + paddleMargin,
-				Y: float32(screenHeight)/2 - paddleHeight/2,
-			},
-			Dimension: rl.Vector2{
-				X: paddleWidth,
-				Y: paddleHeight,
-			},
-			Speed: paddleSpeed,
-		},
-		{
-			Position: rl.Vector2{
-				X: float32(screenWidth) - paddleWidth - paddleMargin,
-				Y: float32(screenHeight)/2 - paddleHeight/2,
-			},
-			Dimension: rl.Vector2{
-				X: paddleWidth,
-				Y: paddleHeight,
-			},
-			Speed: paddleSpeed,
-		},
-	}
+	players [2]class.Paddle
+	ball    class.Ball
 
-	ball = class.Ball{
-		Radius:   12,
-		Velocity: rl.Vector2{X: 200, Y: 200},
-		Position: rl.Vector2{
-			X: float32(screenWidth) / 2,
-			Y: float32(screenHeight) / 2,
-		},
-	}
-
-	scores   = [2]uint8{0, 0}
+	scores   = [2]uint8{9, 9}
 	isPaused = false
 )
 
 func resetGame() {
-	// Reset Ball
-	ball.Position.X = float32(screenWidth) / 2
-	ball.Position.Y = float32(screenHeight) / 2
-
-	// Reset Players' position and scores
+	ball.Reset()
 	for i := range players {
-		players[i].Position.Y = float32(screenHeight/2) - players[i].Dimension.Y/2
 		scores[i] = 0
+		players[i].Reset()
 	}
+}
+
+func setup() {
+	rl.InitWindow(screenWidth, screenHeight, "Yet Another Pong+")
+	rl.SetTargetFPS(60)
+
+	const (
+		paddleMidY = paddleHeight / 2
+		centerY    = screenHeight / 2
+	)
+
+	for i := range players {
+		players[i].Dimension = rl.NewVector2(paddleWidth, paddleHeight)
+		players[i].Speed = paddleSpeed
+	}
+
+	players[0].SetPosition(0+paddleMargin, float32(centerY)-paddleMidY)
+	players[1].SetPosition(
+		float32(screenWidth)-paddleWidth-paddleMargin,
+		float32(centerY)-paddleMidY,
+	)
+
+	ball = class.MakeBall(float32(screenWidth)/2, float32(screenHeight)/2, 12)
+	ball.Velocity = rl.NewVector2(200, 200)
+}
+
+func clean() {
+	rl.CloseWindow()
 }
 
 func main() {
@@ -86,15 +79,6 @@ func main() {
 	}
 
 	clean()
-}
-
-func setup() {
-	rl.InitWindow(screenWidth, screenHeight, "Yet Another Pong+")
-	rl.SetTargetFPS(60)
-}
-
-func clean() {
-	rl.CloseWindow()
 }
 
 func input() {
@@ -128,18 +112,12 @@ func update(delta float32) {
 	// update scores
 	if ball.Position.X-ball.Radius <= 0 {
 		scores[1] += 1
-
-		// reset ball position
-		ball.Position.X = float32(screenWidth) / 2
-		ball.Position.Y = float32(screenHeight) / 2
+		ball.Reset()
 	}
 
 	if ball.Position.X+ball.Radius >= float32(screenWidth) {
 		scores[0] += 1
-
-		// reset ball position
-		ball.Position.X = float32(screenWidth) / 2
-		ball.Position.Y = float32(screenHeight) / 2
+		ball.Reset()
 	}
 
 	// check collision between ball and players' paddle
