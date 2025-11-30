@@ -29,7 +29,7 @@ var (
 	players [2]class.Paddle
 	ball    class.Ball
 
-	scores   = [2]uint8{9, 9}
+	scores   = [2]uint8{0, 0}
 	isPaused = false
 )
 
@@ -167,7 +167,7 @@ func render() {
 		subFontSize := 24
 		subTextLength := rl.MeasureText(subText, int32(subFontSize))
 
-		subMarginTop := float32(mainFontSize) * 1.025
+		subMarginTop := float32(mainFontSize) * (1.618 / 2)
 
 		rl.DrawText(mainText, screenWidth/2-mainTextLength/2, screenHeight/2-int32(mainFontSize)/2, int32(mainFontSize), rl.White)
 		rl.DrawText(subText, screenWidth/2-subTextLength/2, screenHeight/2+int32(subMarginTop), int32(subFontSize), rl.White)
