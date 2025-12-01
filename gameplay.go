@@ -16,16 +16,24 @@ func ternary[T any](expr bool, truecase, falsecase T) T {
 }
 
 func showGameplay() {
+	var (
+		screenWidth  int32 = int32(rl.GetScreenWidth())
+		screenHeight int32 = int32(rl.GetScreenHeight())
+		fontSize     int32 = 48
+		offsetY      int32 = 20
+	)
+
 	for _, player := range players {
 		rl.DrawRectangleV(player.Position, player.Dimension, rl.White)
 	}
 
-	ballColor := ternary(scores[0] == 10 || scores[1] == 10, rl.Blank, rl.White)
+	ballColor := ternary(scores[0] == scoreCap || scores[1] == scoreCap, rl.Blank, rl.White)
 	rl.DrawCircleV(ball.Position, ball.Radius, ballColor)
 
 	rl.DrawLine(screenWidth/2, 0, screenWidth/2, screenHeight, rl.White)
 
-	rl.DrawText(fmt.Sprint(scores[0]), screenWidth/4, 20, 48, rl.White)
+	rl.DrawText(fmt.Sprint(scores[0]), screenWidth/4, offsetY, fontSize, rl.White)
 	rl.DrawText(fmt.Sprint(scores[1]),
-		screenWidth/4*3-rl.MeasureText(fmt.Sprint(scores[1]), 48), 20, 48, rl.White)
+		screenWidth/4*3-rl.MeasureText(fmt.Sprint(scores[1]), fontSize), offsetY,
+		fontSize, rl.White)
 }

@@ -19,8 +19,9 @@ const (
 	paddleWidth  float32 = 24
 	paddleHeight float32 = 128
 	paddleSpeed  float32 = 400
-
 	paddleMargin float32 = 8
+
+	scoreCap uint8 = 10
 )
 
 type Scene int
@@ -142,7 +143,7 @@ func update(delta float32) {
 		}
 	}
 
-	if scores[0] == 10 || scores[1] == 10 {
+	if scores[0] == scoreCap || scores[1] == scoreCap {
 		currentScene = gameover
 		isPaused = true
 	}

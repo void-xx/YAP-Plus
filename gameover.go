@@ -17,22 +17,26 @@ func showGameover() {
 	}
 
 	var (
-		mainText       = createWinnerText()
-		mainFontSize   = 48
-		mainTextLength = rl.MeasureText(mainText, int32(mainFontSize))
+		screenWidth  int32 = int32(rl.GetScreenWidth())
+		screenHeight int32 = int32(rl.GetScreenHeight())
 
-		subText       = "Press enter to start over again"
-		subFontSize   = 24
-		subTextLength = rl.MeasureText(subText, int32(subFontSize))
+		mainFontSize int32 = 48
+		subFontSize  int32 = 24
+
+		mainText = createWinnerText()
+		subText  = "Press enter to start over again"
+
+		mainTextLength = rl.MeasureText(mainText, int32(mainFontSize))
+		subTextLength  = rl.MeasureText(subText, int32(subFontSize))
 
 		subMarginTop = float32(mainFontSize) * (1.618 / 2)
 	)
 
 	rl.DrawText(mainText,
-		screenWidth/2-mainTextLength/2, screenHeight/2-int32(mainFontSize)/2,
-		int32(mainFontSize), rl.White)
+		screenWidth/2-mainTextLength/2, screenHeight/2-mainFontSize/2,
+		mainFontSize, rl.White)
 
 	rl.DrawText(subText,
 		screenWidth/2-subTextLength/2, screenHeight/2+int32(subMarginTop),
-		int32(subFontSize), rl.White)
+		subFontSize, rl.White)
 }
