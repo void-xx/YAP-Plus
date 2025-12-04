@@ -1,4 +1,4 @@
-module codeberg.org/yap+
+module github.com/YAP-Plus
 
 go 1.25.4
 
